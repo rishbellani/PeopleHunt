@@ -40,12 +40,12 @@ Apple limits apps signed with a free Apple ID to 7 days. That can't be switched 
 To build Android yourself (Node 24, Java 21 and the Android SDK): `cd mobile && npm ci && npm run android`.
 
 ## Good to know
-- In the web version, keep the screen on. Phones pause location for web pages in the background. The phone apps don't have this limit.
+- In the web version, keep the screen on. Phones pause location for web pages in the background. Closing the app does not lose your place: it reconnects when you come back. The phone apps don't have this limit.
 - iPhones don't tell websites their battery level, so on the web it only shows for Android players using Chrome.
 - Locations are held in memory, sent only to the party, and wiped when a game ends. Nothing is saved to disk. The map companies see which map area each phone loads.
 - Mark roads, water and private land as off-limits before you play.
 
 ## Files
-`game.js` rules, `server.js` web server, `public/` the app, `mobile/` the phone apps, `test/` rules tests (`npm test`), `HANDOFF.md` where the project stands.
+`game.js` rules, `server.js` web server, `public/` the app, `mobile/` the phone apps, `test/` rules tests (`npm test`), whole games played by bots (`npm run bots`) and many bots on a running server (`npm run load`), `HANDOFF.md` where the project stands.
 
 Map data © OpenStreetMap contributors. Uses Capacitor, Leaflet, qrcode-generator (MIT) and the National Park typeface (OFL).

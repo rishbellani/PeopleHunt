@@ -26,6 +26,7 @@ const COLORS = ['#7a1fa2', '#0b6e4f', '#0b5fa5', '#c2185b', '#a34700', '#00727a'
 const ICONS = ['triangle', 'ring', 'diamond', 'cross', 'star', 'bolt', 'leaf', 'wave'];
 const MAX_PLAYERS = 60, MAX_ZONES = 12;
 const CATCH_M = 40, SHAKE_M = 40, DROP_M = 25, EXIT_M = 25, BLUR_M = 90, SHELTER_MS = 90e3, STALE_MS = 60e3;
+const AWAY_MS = 120e3, LOST_MS = 45e3;
 
 const id = (n = 6) => crypto.randomBytes(n).toString('base64url');
 const rad = (d) => (d * Math.PI) / 180;
@@ -57,6 +58,7 @@ class Game {
     this.zones = [];
     this.phase = 'lobby';
     this.hostPid = null;
+    this.founder = null;
     this.result = null;
     this.touched = now();
     this.resetRound();
@@ -80,6 +82,7 @@ class Game {
     this.clearRound(p);
     this.players.set(p.pid, p);
     if (!this.hostPid && !bot) this.hostPid = p.pid;
+    if (!bot) this.founder ||= p.pid;
     return p;
   }
   clearRound(p) {
@@ -104,6 +107,11 @@ class Game {
     const next = people.find((p) => p.online) || people[0];
     this.hostPid = next ? next.pid : null;
     if (next) this.say(`${next.name} is now the host.`);
+  }
+  // Someone who comes back after closing the app gets the host role back if the party was theirs.
+  returned(p) {
+    if (p.pid !== this.founder || p.pid === this.hostPid) return;
+    this.hostPid = p.pid; this.say(`${p.name} is back as host.`);
   }
   get playing() { return this.phase === 'hiding' || this.phase === 'seeking'; }
   team(t, active = true) { return [...this.players.values()].filter((p) => p.team === t && (!active || p.status === 'in')); }
@@ -161,7 +169,7 @@ class Game {
 
   start(p) {
     this.needHost(p); this.needLobby();
-    const s = this.settings, all = [...this.players.values()].filter((q) => q.online);
+    const s = this.settings, all = [...this.players.values()].filter((q) => q.online || this.now() - q.seen < AWAY_MS);
     if (!this.center) fail('Set the play area on the map first.');
     if (all.length < 2) fail('You need at least two players. Share the access link, or add a practice bot.');
     if (s.mode === 'pen' && !this.pen) fail('Jail mode needs a jail on the map.');
@@ -176,11 +184,11 @@ class Game {
     while (hunters.length < target && either.length) hunters.push(either.pop());
     if (!hunters.length) fail('Someone has to be a hunter. Change a role in the player list.');
     if (hunters.length === all.length) fail('Someone has to be a runner. Change a role in the player list.');
-    for (const q of [...this.players.values()]) if (!q.online) this.removePlayer(q.pid);
     this.resetRound();
     const t = this.now();
+    // People who left their phone a while ago sit this round out, but keep their place in the party.
+    for (const q of this.players.values()) this.clearRound(q);
     for (const q of all) {
-      this.clearRound(q);
       q.team = q.startedAs = hunters.includes(q) ? 'hunter' : 'runner';
       q.points = s.startPoints;
       if (q.bot) q.pos = { ...move(this.center, this.random() * 360, this.random() * s.radius * 0.6), acc: 5, at: t };
@@ -252,7 +260,7 @@ class Game {
       if (mo?.dir != null) mo = { speed: mo.speed, dir: Math.floor(this.random() * 360) };
       this.say('Your false trail worked: they were shown the wrong place.', p.pid);
     }
-    p.lastPing = { ...this.shown(p, pt), at: this.now(), motion: mo };
+    p.lastPing = { ...this.shown(p, pt), at: this.now(), motion: mo, lost: this.now() - p.pos.at > LOST_MS };
     p.pings.push({ lat: p.lastPing.lat, lng: p.lastPing.lng });
     if (p.pings.length > 50) p.pings.shift();
   }
@@ -519,7 +527,7 @@ class Game {
       if (why && p.pos) marks.push({ ...who, team: p.team, kind: 'live', why, ...this.livePoint(p, false) });
       else if (p.lastPing) {
         marks.push({
-          ...who, team: p.team, kind: 'ping', lat: p.lastPing.lat, lng: p.lastPing.lng, r: p.lastPing.r, at: p.lastPing.at,
+          ...who, team: p.team, kind: 'ping', lat: p.lastPing.lat, lng: p.lastPing.lng, r: p.lastPing.r, at: p.lastPing.at, lost: p.lastPing.lost,
           motion: s.motion ? p.lastPing.motion : null, trail: s.trails ? p.pings.slice(-12).map((q) => [q.lat, q.lng]) : null,
         });
       }
@@ -549,7 +557,7 @@ class Game {
   livePoint(p, mate) {
     const s = this.settings, pt = this.shown(p, p.pos);
     return {
-      ...pt, at: p.pos.at, motion: s.motion && this.playing ? this.motion(p) : null, status: p.status,
+      ...pt, at: p.pos.at, lost: this.now() - p.pos.at > LOST_MS, motion: s.motion && this.playing ? this.motion(p) : null, status: p.status,
       trail: s.trails && mate && !pt.r ? p.history.slice(-60).map((q) => [q.lat, q.lng]) : null,
     };
   }

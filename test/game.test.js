@@ -117,3 +117,10 @@ test('only the host changes settings, bad input is contained, and the host can h
   g.start(h); assert.throws(() => g.addPlayer({ name: 'late' }), /already started/);
   g.removePlayer(h.pid); assert.equal(g.hostPid, r.pid); assert.equal(g.phase, 'done');
 });
+test('closing the app for a while keeps your place, and the founder gets hosting back', () => {
+  const { g, c, h, r, rs, at, wait, see } = setup({ reveal: 60 });
+  r.online = false; r.seen = c.t - 30e3; rs[1].online = false; rs[1].seen = c.t - 600e3;
+  g.start(h); assert.equal(r.team, 'runner'); assert.equal(rs[1].team, null); assert.ok(g.players.has(rs[1].pid));
+  at(r, 90, 100); wait(61); assert.equal(see(h, r).lost, true);
+  r.online = true; h.online = false; g.passHost(); assert.notEqual(g.hostPid, h.pid); h.online = true; g.returned(h); assert.equal(g.hostPid, h.pid);
+});

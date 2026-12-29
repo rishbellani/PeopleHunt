@@ -24,6 +24,7 @@ Keep it that way. Do not copy Manhunt's look or text, and do not try to unlock M
 As of 2026-12-29:
 - Rules tests, a three-phone browser run, host handover and simulated locked-phone tests all pass.
 - The Android app builds and is signed. It has not been run on a device or emulator yet.
+- First real test, 2026-12-29: two people in Safari on iPhone. Joining and tagging worked. Closing the app lost the connection; fixed by opening a fresh socket on return and whenever the server goes quiet for 6 seconds. Reveals still need a test outdoors.
 - The iPhone app compiles on GitHub (first success: run 52458450787, 2026-12-29). It is unsigned and has not been run on an iPhone yet. `mobile/check-ipa.py` checks each build.
 - The party server is live on Render's free plan at https://peoplehunt.onrender.com, set in `mobile/server.txt`. A two-phone simulated game passed on it.
 - GitHub's Apple-chip Macs were out of capacity, so the iPhone build uses `macos-15-intel`. The workflow lets you pick another.

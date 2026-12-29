@@ -82,21 +82,39 @@ function connect(first) {
   clearTimeout(retryTimer);
   if (ws && ws.readyState <= 1) { if (first && ws.readyState === 1) send(first); else if (first) pendingJoin = first; return; }
   pendingJoin = first || null;
+  lastHeard = Date.now();
   const sock = ws = new WebSocket(server.replace(/^http/, 'ws'));
   sock.onopen = () => {
     if (sock !== ws) return;
     retry = 0; banner();
     if (pendingJoin) { send(pendingJoin); pendingJoin = null; } else if (session) send({ t: 'resume', ...session });
   };
-  sock.onmessage = (e) => { if (sock === ws) receive(JSON.parse(e.data)); };
+  sock.onmessage = (e) => { lastHeard = Date.now(); if (sock === ws) receive(JSON.parse(e.data)); };
   sock.onclose = () => {
     if (sock !== ws) return;
     ws = null;
     if (!session && !pendingJoin) return;
-    banner('Connection lost. Reconnecting\u2026');
+    lostTimer ||= setTimeout(() => { if (session && !document.hidden) banner('Reconnecting\u2026'); }, 1500);
     const keep = pendingJoin;
     retryTimer = setTimeout(() => connect(keep), Math.min(8000, 700 * 2 ** retry++));
   };
+}
+// Phones cut the connection when the app is closed, often without telling the page, so an open-looking
+// socket can be dead. The server speaks every second: silence means it's time for a new one.
+let lastHeard = 0, lostTimer = 0, hiddenAt = 0;
+function freshSocket() { const old = ws; ws = null; retry = 0; old?.close(); connect(pendingJoin); }
+function checkSocket() {
+  if (!session || document.hidden || !ws) return;
+  if (Date.now() - lastHeard > (ws.readyState === 0 ? 15000 : 6000)) freshSocket();
+}
+function wentAway() { hiddenAt ||= Date.now(); }
+function cameBack() {
+  const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+  if (session && (!ws || away > 1500)) freshSocket();
+  if (!NATIVE && geoId !== null && away > 1500) { navigator.geolocation.clearWatch(geoId); geoId = null; startGps(); }
+  if (!NATIVE && away > 20000 && S?.me.status === 'in' && (S.phase === 'hiding' || S.phase === 'seeking')) note('You\u2019re back. The browser can\u2019t share your location while it\u2019s closed.');
+  NATIVE?.battery().then((b) => { battery = b; }).catch(() => {});
+  keepAwake(); sendPos(); if (S) drawMe();
 }
 function receive(m) {
   if (m.t === 'welcome') {
@@ -114,7 +132,7 @@ function reset() {
 }
 
 // ---- phone features ----
-function banner(text = '') { gpsProblem = text.startsWith('Location') ? text : gpsProblem; const t = text || (session ? gpsProblem : ''); $('banner').hidden = !t; $('banner').textContent = t; }
+function banner(text = '') { clearTimeout(lostTimer); lostTimer = 0; gpsProblem = text.startsWith('Location') ? text : gpsProblem; const t = text || (session ? gpsProblem : ''); $('banner').hidden = !t; $('banner').textContent = t; }
 let gpsProblem = '';
 function onFix(lat, lng, acc) {
   const first = !here;
@@ -158,8 +176,10 @@ async function keepAwake() {
   if (wake || document.visibilityState !== 'visible' || !navigator.wakeLock) return;
   try { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } catch { wake = null; }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (session && (!ws || ws.readyState !== 1)) connect();; NATIVE?.battery().then((b) => { battery = b; }).catch(() => {}); keepAwake(); sendPos(); if (S) drawMe(); } });
-addEventListener('online', () => { if (session && !ws) connect(); });
+document.addEventListener('visibilitychange', () => { document.hidden ? wentAway() : cameBack(); });
+addEventListener('pagehide', wentAway);
+addEventListener('pageshow', (e) => { if (e.persisted) cameBack(); });
+addEventListener('online', () => { if (session) freshSocket(); });
 document.addEventListener('pointerdown', () => { try { audio ||= new AudioContext(); if (audio.state === 'suspended') audio.resume(); } catch { /* no sound */ } });
 function beep(kind) {
   if (muted) return;
@@ -392,7 +412,7 @@ function draw() {
   for (const m of S.marks) {
     if (m.trail?.length > 1) L.polyline(m.trail, { color: safeColor(m.color), weight: 3, opacity: 0.7, dashArray: m.kind === 'ping' ? '2 8' : null, interactive: false }).addTo(layer);
     if (m.r) circle(m, m.r, { color: safeColor(m.color), weight: 2, fillOpacity: 0.12 });
-    const bits = [m.kind === 'ping' ? ago(t - m.at) : m.kind === 'live' ? 'live' : '', m.motion ? (m.motion.speed ? `${m.motion.speed} km/h` : 'still') : ''].filter(Boolean).join(', ');
+    const bits = [m.lost ? 'signal lost' : '', m.kind === 'ping' ? ago(t - m.at) : m.kind === 'live' && !m.lost ? 'live' : '', m.motion ? (m.motion.speed ? `${m.motion.speed} km/h` : 'still') : ''].filter(Boolean).join(', ');
     mark(m, `<div class="mk ${m.team === 'hunter' ? 'hunter' : 'runner'} ${m.kind === 'ping' ? 'ping' : ''}">${arrow(m.motion)}${chip(m)}<span class="tag">${esc(m.name)}${bits ? '<br>' + bits : ''}</span></div>`);
   }
   drawMe();
@@ -453,7 +473,7 @@ function tickClock() {
   if (cache.role !== html) { cache.role = html; $('role').innerHTML = html; $('role').className = S.me.team || ''; }
   if (S.me.claim) $('claim-text').textContent = `${S.me.claim.by} says they tagged you. Is that right? No answer in ${Math.max(0, Math.ceil((S.me.claim.until - t) / 1000))} seconds counts as yes.`;
 }
-setInterval(() => { tickClock(); sendPos(); }, 500);
+setInterval(() => { tickClock(); sendPos(); checkSocket(); }, 500);
 $('claim-yes').onclick = () => send({ t: 'answer', yes: true });
 $('claim-no').onclick = () => send({ t: 'answer', yes: false });
 $('mute').onclick = () => { muted = !muted; store.set('muted', muted); $('mute').textContent = muted ? 'Sound on' : 'Sound off'; };

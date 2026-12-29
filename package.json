@@ -4,7 +4,7 @@
   "private": true,
   "description": "A free GPS hide-and-chase game for friends on separate phones",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "test": "node --test test/game.test.js" },
+  "scripts": { "start": "node server.js", "test": "node --test test/game.test.js", "bots": "node test/bots.js", "load": "node test/load.js" },
   "engines": { "node": ">=20" },
   "dependencies": { "ws": "^8.18.0" }
 }

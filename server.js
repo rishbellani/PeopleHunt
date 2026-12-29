@@ -4,7 +4,7 @@ const { WebSocketServer } = require('ws');
 const { Game } = require('./game');
 
 const PORT = process.env.PORT || 3000, PUB = path.join(__dirname, 'public');
-const MAX_PARTIES = 500, IDLE_MS = 15 * 60e3, HOST_GONE_MS = 60e3;
+const MAX_PARTIES = 500, IDLE_MS = 60 * 60e3, HOST_GONE_MS = 60e3;
 const games = new Map(); // access token -> party. Every party is separate; nothing is written to disk.
 
 const TYPES = {
@@ -108,7 +108,13 @@ function enter(ws, m) {
       if (!p || p.secret !== m.secret) return send(ws, { t: 'gone', text: 'You\u2019re no longer in that party.' });
     }
   }
-  attach(ws, g, p); g.touched = Date.now(); push(g);
+  attach(ws, g, p); g.touched = Date.now();
+  if (m.t === 'resume') {
+    g.returned(p);
+    for (const n of (p.missed || []).slice(-2)) if (Date.now() - n.at < 120e3) send(ws, { t: 'note', ...n });
+    p.missed = [];
+  }
+  push(g);
 }
 
 const actions = {
