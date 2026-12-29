@@ -1,0 +1,8 @@
+{
+  "appId": "app.peoplehunt.game",
+  "appName": "Peoplehunt",
+  "webDir": "www",
+  "backgroundColor": "#f6c350",
+  "android": { "useLegacyBridge": true },
+  "plugins": { "LocalNotifications": { "iconColor": "#7a1fa2" } }
+}

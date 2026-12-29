@@ -1,0 +1,50 @@
+// Everything the phone app can do that a web page can't. app.js talks only to window.PHNative.
+import { Capacitor, CapacitorHttp, registerPlugin } from '@capacitor/core';
+import { App } from '@capacitor/app';
+import { Share } from '@capacitor/share';
+import { Device } from '@capacitor/device';
+import { LocalNotifications } from '@capacitor/local-notifications';
+const Geo = registerPlugin('BackgroundGeolocation');
+
+let watcher = null, starting = false, wanted = false, noteId = 1, canNotify = false;
+if (Capacitor.isNativePlatform()) {
+  window.PHNative = {
+    server: __SERVER__,
+    async startGps(onFix, onBlocked) {
+      wanted = true;
+      if (watcher || starting) return;
+      starting = true;
+      try {
+        const p = await LocalNotifications.requestPermissions().catch(() => null);
+        canNotify = p?.display === 'granted';
+        if (canNotify && Capacitor.getPlatform() === 'android') await LocalNotifications.createChannel({ id: 'game', name: 'Game alerts', importance: 4, vibration: true });
+        const id = await Geo.addWatcher({
+          backgroundTitle: 'Peoplehunt is sharing your location',
+          backgroundMessage: 'Only with your party. Leave the party to stop.',
+          requestPermissions: true, stale: false, distanceFilter: 0,
+        }, (loc, err) => {
+          if (err) { if (err.code === 'NOT_AUTHORIZED') onBlocked(); return; }
+          if (loc) onFix(loc.latitude, loc.longitude, loc.accuracy);
+        });
+        if (wanted) watcher = id; else await Geo.removeWatcher({ id });
+      } catch { onBlocked(); } finally { starting = false; }
+    },
+    stopGps() { wanted = false; if (watcher) { Geo.removeWatcher({ id: watcher }); watcher = null; } },
+    openSettings: () => Geo.openSettings(),
+    async post(url, data) {
+      const r = await CapacitorHttp.post({ url, data, headers: { 'Content-Type': 'application/json' }, connectTimeout: 8000, readTimeout: 8000 });
+      return r.status === 200 ? (typeof r.data === 'string' ? JSON.parse(r.data) : r.data) : null;
+    },
+    notify(text) {
+      if (canNotify) LocalNotifications.schedule({ notifications: [{ id: noteId++ % 50 + 1, title: 'Peoplehunt', body: text, channelId: 'game' }] }).catch(() => {});
+    },
+    share: (url) => Share.share({ title: 'Peoplehunt', text: 'Join my Peoplehunt party', url }),
+    async battery() { const b = await Device.getBatteryInfo(); return b.batteryLevel >= 0 ? Math.round(b.batteryLevel * 100) : null; },
+    onLink(cb) {
+      App.addListener('appUrlOpen', (e) => cb(e.url));
+      App.getLaunchUrl().then((r) => { if (r?.url) cb(r.url); });
+    },
+  };
+  // Android's back button should close a dialog or step into the background, never kill a game.
+  App.addListener('backButton', () => { const d = document.getElementById('dlg'); if (d?.open) d.close(); else App.minimizeApp(); });
+}

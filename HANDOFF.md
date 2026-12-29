@@ -1,0 +1,39 @@
+# Peoplehunt: handoff
+
+For whoever picks this up next. `README.md` covers how to run and publish it.
+
+## What it is
+An original, free GPS hide-and-chase game. Hunters chase runners, parties are private and joined by access link.
+The owner asked for a free game with the kinds of features Manhunt sells as Pro. It is its own game: own name, art, wording and code.
+Keep it that way. Do not copy Manhunt's look or text, and do not try to unlock Manhunt's app.
+
+## Decisions so far
+- Name: Peoplehunt. Repository: `peoplehunt` under the GitHub account `rishbellani`.
+- Everything is free. No ads, accounts or payments.
+- Any phone can host. If the host is offline for 60 seconds, another player becomes host.
+- It ships as an Android and iPhone app to sideload through Publik (publikhq.com). The web version still works.
+
+## How it fits together
+- `game.js`: all rules, no networking. `viewFor(player)` decides what each phone may see. Never send a hidden position to an opponent.
+- `server.js`: one Node process, parties in memory. WebSocket for play, `POST /api/pos` for locked phones, which also returns missed alerts.
+- `public/`: the app, plain JavaScript. `window.PHNative` exists only in the phone app.
+- `mobile/`: Capacitor project. `build-web.js` copies `public/` into `mobile/www` and adds `src/native.js`.
+- `.github/workflows/phone-apps.yml`: builds the `.apk` and `.ipa`; a `v*` tag publishes a release.
+
+## Status
+As of 2026-12-29:
+- Rules tests, a three-phone browser run, host handover and simulated locked-phone tests all pass.
+- The Android app builds and is signed. It has not been run on a device or emulator yet.
+- The iPhone project and GitHub build are written but have never been run.
+- The owner has the first APK, built without a server address, so it asks for one.
+- Android needs Gradle plugin 9.4.1, Gradle 9.9.4 and compile SDK 37, because the Capacitor 9 plugins do. `npx cap add android` generates older versions.
+
+## Still to do
+1. Host the server and set its address (`PEOPLEHUNT_SERVER`), then build the apps.
+2. Test on real phones outdoors, especially with the screen locked. So far only simulated phones have been used.
+3. Run the iPhone build on GitHub. It needs a Mac, so it has never been compiled.
+4. Publik listing. As of 2026-12-29 Publik needs a public repository, its "Sign in with publik" screen when the app opens, and a "Report a Bug" button at the top right. Neither is built. Steps: https://publikhq.com/skills/setup.md. Get the owner's yes before publishing.
+5. Check the optional hill map (OpenTopoMap); it has not been seen loading.
+
+## Never commit
+`mobile/android/keystore.properties` and `*.keystore`. They sign Android updates; if they are lost, existing installs can't be updated.

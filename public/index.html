@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Peoplehunt</title>
+<meta name="description" content="A free GPS game of hide and chase for friends on separate phones.">
+<meta name="theme-color" content="#f6c350">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Peoplehunt">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/vendor/leaflet.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="banner" role="status" hidden></div>
+<div id="notes" aria-live="polite"></div>
+
+<main id="home" class="screen" hidden>
+  <div class="home-top">
+    <h1>Peoplehunt</h1>
+    <p id="home-line">Hide and chase across a real place. Everyone plays on their own phone.</p>
+    <svg class="course" viewBox="0 0 340 120" aria-hidden="true">
+      <path d="M44 84 L128 36 M150 38 L216 82 M239 82 L292 45"/>
+      <path d="M14 98 L30 70 L46 98 Z"/><circle cx="139" cy="30" r="13"/><circle cx="227" cy="90" r="13"/>
+      <circle cx="305" cy="36" r="15"/><circle cx="305" cy="36" r="9"/>
+    </svg>
+  </div>
+  <div class="sheet">
+    <label class="field" for="name">Your name in this party
+      <input id="name" maxlength="20" autocomplete="nickname" enterkeyhint="done">
+    </label>
+    <div id="look"></div>
+    <label class="field" id="server-row" for="server" hidden>Party server address
+      <input id="server" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://">
+    </label>
+    <div id="home-actions" class="stack">
+      <button id="go-host" class="btn primary">Host a party</button>
+      <button id="go-join" class="btn">Join a party</button>
+    </div>
+    <div id="invite-actions" class="stack" hidden>
+      <button id="accept" class="btn primary">Join this party</button>
+      <a id="open-app" class="btn" hidden>Open in the app</a>
+      <button id="decline" class="btn quiet">Not now</button>
+    </div>
+    <form id="join-form" class="stack" hidden>
+      <label class="field" for="link">Access link from the host
+        <input id="link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the link here">
+      </label>
+      <p id="link-error" class="error" role="alert" hidden></p>
+      <button class="btn primary">Join party</button>
+      <button type="button" id="join-back" class="btn quiet">Back</button>
+    </form>
+    <p class="small">Your location is shared only with your party, and is wiped when each game ends.</p>
+  </div>
+</main>
+
+<main id="lobby" class="screen" hidden>
+  <header class="bar"><h1 id="lobby-title">Your party</h1><button class="btn quiet slim" data-leave>Leave</button></header>
+  <section>
+    <h2>Invite friends</h2>
+    <p>Only people with this access link can join.</p>
+    <output id="link-out"></output>
+    <div class="row"><button id="share" class="btn primary">Share link</button><button id="copy" class="btn">Copy</button><button id="qr-btn" class="btn" aria-expanded="false">QR code</button></div>
+    <div id="qr" hidden></div>
+  </section>
+  <section>
+    <h2 id="players-title">Players</h2>
+    <ul id="players"></ul>
+    <label id="blur-row" class="check"><input type="checkbox" id="blur"><span>Show me as a wide circle, not an exact spot</span></label>
+    <button id="add-bot" class="btn quiet" data-host>Add a practice bot</button>
+  </section>
+  <section>
+    <h2>Map</h2>
+    <p id="map-help"></p>
+    <div id="tools" data-host role="group" aria-label="What to place on the map"></div>
+    <div class="map-slot" id="lobby-map"></div>
+    <div id="tool-options" data-host></div>
+    <ul id="zones"></ul>
+  </section>
+  <section><h2>Rules</h2><div id="settings"></div></section>
+  <div class="start-bar"><button id="start" class="btn primary" data-host>Start the game</button><p id="waiting">Waiting for the host to start.</p></div>
+</main>
+
+<main id="game" class="screen" hidden>
+  <header class="hud">
+    <div><span id="clock-label"></span><strong id="clock"></strong></div>
+    <div><span>Next reveal</span><strong id="reveal"></strong></div>
+    <div><span>Runners left</span><strong id="left"></strong></div>
+  </header>
+  <div class="map-slot" id="game-map"></div>
+  <div class="panel">
+    <div id="role"></div>
+    <div id="claim" class="claim" role="alertdialog" aria-label="Were you caught?" hidden>
+      <p id="claim-text"></p>
+      <div class="row"><button id="claim-yes" class="btn primary">Yes, I’m caught</button><button id="claim-no" class="btn">No</button></div>
+    </div>
+    <div class="row" id="main-actions"></div>
+    <div id="abilities"></div>
+    <div class="row links"><button class="btn quiet slim" id="open-players">Players</button><button class="btn quiet slim" id="open-host" data-host>Host controls</button><button class="btn quiet slim" id="mute"></button><button class="btn quiet slim" data-leave>Leave</button></div>
+  </div>
+</main>
+
+<main id="done" class="screen" hidden>
+  <div class="home-top"><h1 id="done-title"></h1><p id="done-line"></p></div>
+  <div class="sheet">
+    <ol id="table"></ol>
+    <button id="again" class="btn primary" data-host>Back to the lobby</button>
+    <p id="again-wait">The host can take everyone back to the lobby.</p>
+    <button class="btn quiet" data-leave>Leave party</button>
+  </div>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlg-title"><h2 id="dlg-title"></h2><div id="dlg-body"></div><button id="dlg-close" class="btn quiet">Close</button></dialog>
+<div id="map"></div>
+<script src="/vendor/leaflet.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

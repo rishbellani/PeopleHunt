@@ -1,0 +1,9 @@
+# Lets Render set the app up from this folder. Keep it to one instance: parties live in its memory.
+services:
+  - type: web
+    name: peoplehunt
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health

@@ -1,0 +1,25 @@
+{
+  "name": "peoplehunt-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android and iPhone apps for Peoplehunt",
+  "scripts": {
+    "web": "node build-web.js",
+    "sync": "npm run web && cap sync",
+    "android": "npm run web && cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "^2.0.1",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/device": "^9.0.3",
+    "@capacitor/ios": "^9.2.1",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "esbuild": "^0.28.2"
+  }
+}

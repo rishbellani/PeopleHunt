@@ -1,0 +1,64 @@
+name: Phone apps
+# Run it by hand to test a build, or push a tag such as v1.0.0 to publish a release with both files.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+env:
+  PEOPLEHUNT_SERVER: ${{ vars.PEOPLEHUNT_SERVER }}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci && npm test
+      - run: npm ci && npm run web && npx cap sync android
+        working-directory: mobile
+      - name: Load the signing key
+        working-directory: mobile/android
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PROPS: ${{ secrets.ANDROID_KEYSTORE_PROPERTIES }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$PROPS" || { echo "::error::Add the two ANDROID_KEYSTORE secrets first (see README)."; exit 1; }
+          printf '%s' "$KEYSTORE" | base64 -d > peoplehunt.keystore
+          printf '%s' "$PROPS" > keystore.properties
+      - run: ./gradlew assembleRelease
+        working-directory: mobile/android
+      - run: cp mobile/android/app/build/outputs/apk/release/app-release.apk Peoplehunt.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: Peoplehunt.apk }
+  iphone:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm run web && npx cap sync ios
+        working-directory: mobile
+      - name: Build without a signature (the sideloading tool signs it)
+        working-directory: mobile/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/Peoplehunt.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: iphone, path: Peoplehunt.ipa }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, iphone]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - run: gh release create "$GITHUB_REF_NAME" Peoplehunt.apk Peoplehunt.ipa --repo "$GITHUB_REPOSITORY" --title "Peoplehunt $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
