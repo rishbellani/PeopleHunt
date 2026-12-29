@@ -1,0 +1,49 @@
+name: Send to TestFlight
+# Needs a paid Apple Developer account. README, "iPhone choices", lists the variable and secrets to add first.
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Mac type (try another if one stays queued)
+        type: choice
+        options: [macos-latest, macos-15, macos-15-intel]
+        default: macos-latest
+permissions:
+  contents: read
+jobs:
+  testflight:
+    runs-on: ${{ inputs.mac }}
+    env:
+      TEAM: ${{ vars.APPLE_TEAM_ID }}
+      KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+      ISSUER: ${{ secrets.APPLE_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Load the Apple key
+        env:
+          KEY: ${{ secrets.APPLE_API_KEY }}
+        run: |
+          [ -n "$TEAM" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$KEY" ] || { echo "::error::Add the Apple settings first (see README)."; exit 1; }
+          umask 077
+          printf '%s' "$KEY" > "$RUNNER_TEMP/apple.p8"
+      - run: npm ci && npm run web && npx cap sync ios
+        working-directory: mobile
+      - name: Build, sign and upload
+        working-directory: mobile/ios/App
+        run: |
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/apple.p8" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_STYLE=Automatic CURRENT_PROJECT_VERSION="$((100 + GITHUB_RUN_NUMBER))" "${AUTH[@]}" archive
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/out" "${AUTH[@]}"
+      - name: Remove the Apple key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/apple.p8"

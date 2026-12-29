@@ -34,7 +34,13 @@ Keep the signing key private and backed up. Without it, nobody can update an ins
 Apple limits apps signed with a free Apple ID to 7 days. That can't be switched off in the app, but there are ways to live with it:
 - **Web version:** open the access link in Safari. Nothing to install or renew, but the screen has to stay on.
 - **AltStore or SideStore with `Peoplehunt.ipa`:** these can renew the app in the background before the 7 days run out.
-- **TestFlight:** needs the $99 a year Apple Developer Program. Friends install from a link, with no computer, and each build lasts 90 days. `phone-apps.yml` doesn't upload to TestFlight yet.
+- **TestFlight:** needs the $99 a year Apple Developer Program. Friends install from a link, with no computer, and each build lasts 90 days. 
+
+To use TestFlight, after joining the program:
+1. In App Store Connect, create an app with the bundle ID `app.peoplehunt.game`.
+2. Under **Users and Access > Integrations**, create a team API key with the Admin role and download it once.
+3. In the GitHub repository's **Settings > Secrets and variables > Actions**, add the variable `APPLE_TEAM_ID` and the secrets `APPLE_KEY_ID`, `APPLE_ISSUER_ID` and `APPLE_API_KEY` (the contents of the `.p8` file). Never put these in the code.
+4. Run **Actions > Send to TestFlight**.
 
 
 To build Android yourself (Node 24, Java 21 and the Android SDK): `cd mobile && npm ci && npm run android`.

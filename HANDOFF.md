@@ -33,7 +33,7 @@ As of 2026-12-29:
 ## Still to do
 1. Add the two Android signing secrets to GitHub, then push a `v*` tag to publish the apps.
 2. Test on real phones outdoors, especially with the screen locked. So far only simulated phones have been used.
-3. Get the iPhone app onto phones. Most players use iPhones, and the owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account.
+3. Get the iPhone app onto phones. Most players use iPhones, and the owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account. `testflight.yml` is written for it but has never been run.
 4. Publik listing. As of 2026-12-29 Publik needs a public repository, its "Sign in with publik" screen when the app opens, and a "Report a Bug" button at the top right. Neither is built. Steps: https://publikhq.com/skills/setup.md. Get the owner's yes before publishing.
 5. Check the optional hill map (OpenTopoMap); it has not been seen loading.
 
