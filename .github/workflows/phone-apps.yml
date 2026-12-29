@@ -8,6 +8,10 @@ on:
         type: choice
         options: [macos-15-intel, macos-latest, macos-15]
         default: macos-15-intel
+      iphone_only:
+        description: Skip the Android build
+        type: boolean
+        default: false
   push:
     tags: ['v*']
 permissions:
@@ -16,6 +20,7 @@ env:
   PEOPLEHUNT_SERVER: ${{ vars.PEOPLEHUNT_SERVER }}
 jobs:
   android:
+    if: ${{ !inputs.iphone_only }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
