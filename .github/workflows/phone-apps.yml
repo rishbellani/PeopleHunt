@@ -26,12 +26,17 @@ jobs:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           PROPS: ${{ secrets.ANDROID_KEYSTORE_PROPERTIES }}
         run: |
-          test -n "$KEYSTORE" && test -n "$PROPS" || { echo "::error::Add the two ANDROID_KEYSTORE secrets first (see README)."; exit 1; }
+          if [ -z "$KEYSTORE" ] || [ -z "$PROPS" ]; then
+            case "$GITHUB_REF" in
+              refs/tags/*) echo "::error::Add the two ANDROID_KEYSTORE secrets before publishing (see README)."; exit 1 ;;
+              *) echo "::warning::No signing key, so this is only a test build and can't be installed."; exit 0 ;;
+            esac
+          fi
           printf '%s' "$KEYSTORE" | base64 -d > peoplehunt.keystore
           printf '%s' "$PROPS" > keystore.properties
       - run: ./gradlew assembleRelease
         working-directory: mobile/android
-      - run: cp mobile/android/app/build/outputs/apk/release/app-release.apk Peoplehunt.apk
+      - run: cp mobile/android/app/build/outputs/apk/release/app-release*.apk Peoplehunt.apk
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Peoplehunt.apk }
   iphone:
