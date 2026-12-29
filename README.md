@@ -45,6 +45,10 @@ To use TestFlight, after joining the program:
 
 To build Android yourself (Node 24, Java 21 and the Android SDK): `cd mobile && npm ci && npm run android`.
 
+To build the iPhone app yourself, on a Mac with Xcode and Node 24: `./mobile/build-iphone.sh`. It makes `Peoplehunt.ipa`.
+
+On Publik, the installed app opens with **Sign in with publik** and has a **Report a Bug** button. The sign-in is switched on by `mobile/publik-app-token.txt`, which Publik gives out after the app is listed. The website has neither.
+
 ## Good to know
 - In the web version, keep the screen on. Phones pause location for web pages in the background. Closing the app does not lose your place: it reconnects when you come back. The phone apps don't have this limit.
 - iPhones don't tell websites their battery level, so on the web it only shows for Android players using Chrome.

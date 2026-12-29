@@ -4,6 +4,8 @@ import { App } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { Device } from '@capacitor/device';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import './publik-report.js';
+import { gate, closeSignIn } from './publik.js';
 const Geo = registerPlugin('BackgroundGeolocation');
 
 let watcher = null, starting = false, wanted = false, noteId = 1, canNotify = false;
@@ -46,5 +48,17 @@ if (Capacitor.isNativePlatform()) {
     },
   };
   // Android's back button should close a dialog or step into the background, never kill a game.
-  App.addListener('backButton', () => { const d = document.getElementById('dlg'); if (d?.open) d.close(); else App.minimizeApp(); });
+  App.addListener('backButton', () => {
+    if (PublikReport.closeReport() || closeSignIn()) return;
+    const d = document.getElementById('dlg'); if (d?.open) d.close(); else App.minimizeApp();
+  });
+  // Long-press on the app icon, then Report a Bug. Only the app itself can open this address.
+  App.addListener('appUrlOpen', (e) => { if (e.url === 'publik-report://open') PublikReport.openReport(); });
+  addEventListener('DOMContentLoaded', async () => {
+    const info = await Device.getInfo().catch(() => null);
+    // errors: false, because an error text could mention where someone is.
+    PublikReport.mount({ target: null, app: 'Peoplehunt', version: __VERSION__, errors: false, ...(info && { os: `${info.platform === 'ios' ? 'iOS' : 'Android'} ${info.osVersion}, ${info.model}` }) });
+    for (const el of document.querySelectorAll('.bug-slot')) PublikReport.mount({ target: el });
+    gate();
+  });
 }

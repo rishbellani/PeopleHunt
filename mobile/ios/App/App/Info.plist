@@ -35,6 +35,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Peoplehunt opens the camera only if you choose Take Photo for a bug report.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>This keeps you in the game while your phone is locked. Sharing stops when you leave the party or the game ends.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
@@ -44,6 +46,17 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>ladybug</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Report a Bug</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>report-a-bug</string>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

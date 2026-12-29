@@ -18,13 +18,15 @@ check('location messages', all(info.get(k) for k in ('NSLocationWhenInUseUsageDe
 check('invite links', any('peoplehunt' in t['CFBundleURLSchemes'] for t in info.get('CFBundleURLTypes', [])))
 for f in ('public/index.html', 'public/app.js', 'public/style.css', 'public/vendor/leaflet.js', 'Assets.car', 'capacitor.config.json'):
     check(f, root + f in names)
+check('bug report shortcut', any(i.get('UIApplicationShortcutItemType') == 'report-a-bug' for i in info.get('UIApplicationShortcutItems', [])))
+check('camera message', bool(info.get('NSCameraUsageDescription')))
 server = open(sys.argv[2]).read().strip() if len(sys.argv) > 2 else ''
 if server:
     check('server address', server.encode() in z.read(root + 'public/native.js'), server)
 binary = z.read(root + info['CFBundleExecutable'])
 check('built for iPhone chips', struct.unpack('<I', binary[4:8])[0] == 0x0100000C, f'{len(binary):,} bytes')
 code = binary + b''.join(z.read(n) for n in names if '.framework/' in n and '.' not in n.rsplit('/', 1)[1] and not n.endswith('/'))
-for plugin in (b'BackgroundGeolocation', b'LocalNotifications', b'CapacitorHttp', b'SharePlugin', b'DevicePlugin'):
+for plugin in (b'BackgroundGeolocation', b'LocalNotifications', b'CapacitorHttp', b'SharePlugin', b'DevicePlugin', b'SecureStorage'):
     check('includes ' + plugin.decode(), plugin in code)
 check('no signing keys inside', not any('keystore' in n for n in names))
 sys.exit(1 if bad else 0)

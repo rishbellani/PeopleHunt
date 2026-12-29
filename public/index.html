@@ -19,6 +19,7 @@
 <div id="notes" aria-live="polite"></div>
 
 <main id="home" class="screen" hidden>
+  <span class="bug-slot corner"></span>
   <div class="home-top">
     <h1>Peoplehunt</h1>
     <p id="home-line">Hide and chase across a real place. Everyone plays on their own phone.</p>
@@ -58,7 +59,7 @@
 </main>
 
 <main id="lobby" class="screen" hidden>
-  <header class="bar"><h1 id="lobby-title">Your party</h1><button class="btn quiet slim" data-leave>Leave</button></header>
+  <header class="bar"><h1 id="lobby-title">Your party</h1><span class="bug-slot"></span><button class="btn quiet slim" data-leave>Leave</button></header>
   <section>
     <h2>Invite friends</h2>
     <p>Only people with this access link can join.</p>
@@ -89,6 +90,7 @@
     <div><span id="clock-label"></span><strong id="clock"></strong></div>
     <div><span>Next reveal</span><strong id="reveal"></strong></div>
     <div><span>Runners left</span><strong id="left"></strong></div>
+    <span class="bug-slot"></span>
   </header>
   <div class="map-slot" id="game-map"></div>
   <div class="panel">
@@ -104,6 +106,7 @@
 </main>
 
 <main id="done" class="screen" hidden>
+  <span class="bug-slot corner"></span>
   <div class="home-top"><h1 id="done-title"></h1><p id="done-line"></p></div>
   <div class="sheet">
     <ol id="table"></ol>
