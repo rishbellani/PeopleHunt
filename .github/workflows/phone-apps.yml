@@ -6,7 +6,7 @@ on:
       mac:
         description: Mac type for the iPhone build (try another if one stays queued)
         type: choice
-        options: [macos-15-intel, macos-latest, macos-15]
+        options: [macos-15-intel, macos-26-intel, macos-latest, macos-15]
         default: macos-15-intel
       iphone_only:
         description: Skip the Android build
