@@ -24,7 +24,7 @@ Keep it that way. Do not copy Manhunt's look or text, and do not try to unlock M
 As of 2026-12-29:
 - Rules tests, a three-phone browser run, host handover and simulated locked-phone tests all pass.
 - The Android app builds and is signed. It has not been run on a device or emulator yet.
-- The iPhone project and GitHub build are written but have never been run.
+- The iPhone app compiles on GitHub (first success: run 52458450787, 2026-12-29). It is unsigned and has not been run on an iPhone yet. `mobile/check-ipa.py` checks each build.
 - The party server is live on Render's free plan at https://peoplehunt.onrender.com, set in `mobile/server.txt`. A two-phone simulated game passed on it.
 - GitHub's Apple-chip Macs were out of capacity, so the iPhone build uses `macos-15-intel`. The workflow lets you pick another.
 - Use Node 24 or newer in `mobile/`. On older Node, npm silently installs Capacitor CLI 8, which generates projects that do not match the Capacitor 9 plugins.
@@ -32,7 +32,7 @@ As of 2026-12-29:
 ## Still to do
 1. Add the two Android signing secrets to GitHub, then push a `v*` tag to publish the apps.
 2. Test on real phones outdoors, especially with the screen locked. So far only simulated phones have been used.
-3. Run the iPhone build on GitHub. It needs a Mac, so it has never been compiled. The owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account.
+3. Get the iPhone app onto phones. Most players use iPhones, and the owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account.
 4. Publik listing. As of 2026-12-29 Publik needs a public repository, its "Sign in with publik" screen when the app opens, and a "Report a Bug" button at the top right. Neither is built. Steps: https://publikhq.com/skills/setup.md. Get the owner's yes before publishing.
 5. Check the optional hill map (OpenTopoMap); it has not been seen loading.
 
