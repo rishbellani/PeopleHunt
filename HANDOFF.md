@@ -32,6 +32,7 @@ As of 2026-12-29:
 - 1.1.0 adds what Publik requires: sign-in (`mobile/src/publik.js`), bug button (`mobile/src/publik-report.js`, Publik's own file, only `APP_SLUG` changed) and a long-press shortcut on the icon. Tested in a browser with a stand-in for Publik's server, never against the real one or on a real phone. Never send test bug reports to Publik's real server.
 - Publik order: release, list the app (the owner must say yes to a checklist and approve in the browser), get the app token, save it as `mobile/publik-app-token.txt` (public by design, commit it), then release again. Without that file the sign-in is off. The slug `peoplehunt` was free on 2026-12-29; if Publik gives another, change `APP_SLUG` in both files.
 - Releases: see "Phone apps" in the README. `mobile/refresh-ipa.py` updates the web files inside a finished .ipa, so adding the Publik token needs no new Mac build. The signing key is not on GitHub and does not need to be.
+- Claude's cloud sessions may not create GitHub releases (GitHub answers 403). The owner creates them in the browser; don't work around it.
 
 ## Still to do
 1. When the 1.1.0 iPhone build finishes, publish release v1.1.0 with both files, then list the app on Publik (order above).
