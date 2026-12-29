@@ -7,3 +7,9 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /health
+    # A restart ends running games, so skip it when only the phone apps or the docs change.
+    buildFilter:
+      ignoredPaths:
+        - mobile/**
+        - .github/**
+        - '*.md'

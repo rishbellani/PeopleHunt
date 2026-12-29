@@ -24,7 +24,7 @@ Open http://localhost:3000, host a party, add a practice bot and start.
 `mobile/` holds the Android and iPhone apps. They keep sharing your location with your party while the phone is locked, and send alerts for reveals and nearby hunters.
 
 1. Put the server online first (above). Its `https://` address goes into the apps.
-2. In the GitHub repository, open **Settings > Secrets and variables > Actions**. Add the variable `PEOPLEHUNT_SERVER` with that address, and two secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file as base64) and `ANDROID_KEYSTORE_PROPERTIES` (the contents of `keystore.properties`).
+2. In the GitHub repository, open **Settings > Secrets and variables > Actions**. Put the address in `mobile/server.txt` (or the variable `PEOPLEHUNT_SERVER`), and add two secrets: `ANDROID_KEYSTORE_BASE64` (the keystore file as base64) and `ANDROID_KEYSTORE_PROPERTIES` (the contents of `keystore.properties`).
 3. Push a tag such as `v1.0.0`. GitHub builds `Peoplehunt.apk` and `Peoplehunt.ipa` and attaches them to a release.
 
 If no address is built in, the app asks for one, and also learns it from an access link.
