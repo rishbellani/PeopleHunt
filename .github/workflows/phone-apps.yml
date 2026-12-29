@@ -2,6 +2,12 @@ name: Phone apps
 # Run it by hand to test a build, or push a tag such as v1.0.0 to publish a release with both files.
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Mac type for the iPhone build (try another if one stays queued)
+        type: choice
+        options: [macos-latest, macos-15, macos-14]
+        default: macos-latest
   push:
     tags: ['v*']
 permissions:
@@ -40,7 +46,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Peoplehunt.apk }
   iphone:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac || 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
