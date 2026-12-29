@@ -1,0 +1,35 @@
+name: iPhone file for a release
+# Takes the .ipa from an earlier "Phone apps" run, puts in the current game files, checks it, and adds it to a release. Needs no Mac.
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Run number from the address of that build
+        required: true
+      tag:
+        description: Release to add it to, such as v1.1.0 (empty = only check)
+        default: ''
+permissions:
+  contents: write
+  actions: read
+jobs:
+  ipa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/download-artifact@v4
+        with:
+          name: iphone
+          path: built
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      - run: npm ci && npm run web
+        working-directory: mobile
+      - run: python3 mobile/refresh-ipa.py built/Peoplehunt.ipa Peoplehunt.ipa && python3 mobile/check-ipa.py Peoplehunt.ipa mobile/server.txt
+      - if: inputs.tag != ''
+        run: gh release upload "$TAG" Peoplehunt.ipa --clobber
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}

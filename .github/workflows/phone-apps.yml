@@ -1,5 +1,5 @@
 name: Phone apps
-# Run it by hand to test a build, or push a tag such as v1.0.0 to publish a release with both files.
+# Run it by hand. The Android file here is only a test build; the signed one is built where the signing key is kept.
 on:
   workflow_dispatch:
     inputs:
@@ -12,8 +12,6 @@ on:
         description: Skip the Android build
         type: boolean
         default: false
-  push:
-    tags: ['v*']
 permissions:
   contents: read
 env:
@@ -31,20 +29,6 @@ jobs:
       - run: npm ci && npm test
       - run: npm ci && npm run web && npx cap sync android
         working-directory: mobile
-      - name: Load the signing key
-        working-directory: mobile/android
-        env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          PROPS: ${{ secrets.ANDROID_KEYSTORE_PROPERTIES }}
-        run: |
-          if [ -z "$KEYSTORE" ] || [ -z "$PROPS" ]; then
-            case "$GITHUB_REF" in
-              refs/tags/*) echo "::error::Add the two ANDROID_KEYSTORE secrets before publishing (see README)."; exit 1 ;;
-              *) echo "::warning::No signing key, so this is only a test build and can't be installed."; exit 0 ;;
-            esac
-          fi
-          printf '%s' "$KEYSTORE" | base64 -d > peoplehunt.keystore
-          printf '%s' "$PROPS" > keystore.properties
       - run: ./gradlew assembleRelease
         working-directory: mobile/android
       - run: cp mobile/android/app/build/outputs/apk/release/app-release*.apk Peoplehunt.apk
@@ -60,15 +44,3 @@ jobs:
         run: ./mobile/build-iphone.sh
       - uses: actions/upload-artifact@v4
         with: { name: iphone, path: Peoplehunt.ipa }
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [android, iphone]
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with: { merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" Peoplehunt.apk Peoplehunt.ipa --repo "$GITHUB_REPOSITORY" --title "Peoplehunt $GITHUB_REF_NAME" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}

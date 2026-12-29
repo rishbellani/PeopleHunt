@@ -18,7 +18,7 @@ Keep it that way. Do not copy Manhunt's look or text, and do not try to unlock M
 - `server.js`: one Node process, parties in memory. WebSocket for play, `POST /api/pos` for locked phones, which also returns missed alerts.
 - `public/`: the app, plain JavaScript. `window.PHNative` exists only in the phone app.
 - `mobile/`: Capacitor project. `build-web.js` copies `public/` into `mobile/www` and adds `src/native.js`.
-- `.github/workflows/phone-apps.yml`: builds the `.apk` and `.ipa`; a `v*` tag publishes a release.
+- `.github/workflows/phone-apps.yml` builds the iPhone app and a test Android app. `iphone-release.yml` updates, checks and releases a finished iPhone build.
 
 ## Status
 As of 2026-12-29:
@@ -31,9 +31,10 @@ As of 2026-12-29:
 - Use Node 24 or newer in `mobile/`. On older Node, npm silently installs Capacitor CLI 8, which generates projects that do not match the Capacitor 9 plugins.
 - 1.1.0 adds what Publik requires: sign-in (`mobile/src/publik.js`), bug button (`mobile/src/publik-report.js`, Publik's own file, only `APP_SLUG` changed) and a long-press shortcut on the icon. Tested in a browser with a stand-in for Publik's server, never against the real one or on a real phone. Never send test bug reports to Publik's real server.
 - Publik order: release, list the app (the owner must say yes to a checklist and approve in the browser), get the app token, save it as `mobile/publik-app-token.txt` (public by design, commit it), then release again. Without that file the sign-in is off. The slug `peoplehunt` was free on 2026-12-29; if Publik gives another, change `APP_SLUG` in both files.
+- Releases: see "Phone apps" in the README. `mobile/refresh-ipa.py` updates the web files inside a finished .ipa, so adding the Publik token needs no new Mac build. The signing key is not on GitHub and does not need to be.
 
 ## Still to do
-1. Add the two Android signing secrets to GitHub, then push a `v*` tag to publish the apps.
+1. When the 1.1.0 iPhone build finishes, publish release v1.1.0 with both files, then list the app on Publik (order above).
 2. Test on real phones outdoors, especially with the screen locked. So far only simulated phones have been used.
 3. Get the iPhone app onto phones. Most players use iPhones, and the owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account. `testflight.yml` is written for it but has never been run.
 4. Publik listing. As of 2026-12-29 Publik needs a public repository, its "Sign in with publik" screen when the app opens, and a "Report a Bug" button at the top right. Neither is built. Steps: https://publikhq.com/skills/setup.md. Get the owner's yes before publishing.
