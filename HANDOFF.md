@@ -26,12 +26,12 @@ As of 2026-12-29:
 - The Android app builds and is signed. It has not been run on a device or emulator yet.
 - The iPhone project and GitHub build are written but have never been run.
 - The owner has the first APK, built without a server address, so it asks for one.
-- Android needs Gradle plugin 9.4.1, Gradle 9.9.4 and compile SDK 37, because the Capacitor 9 plugins do. `npx cap add android` generates older versions.
+- Use Node 24 or newer in `mobile/`. On older Node, npm silently installs Capacitor CLI 8, which generates projects that do not match the Capacitor 9 plugins.
 
 ## Still to do
 1. Host the server and set its address (`PEOPLEHUNT_SERVER`), then build the apps.
 2. Test on real phones outdoors, especially with the screen locked. So far only simulated phones have been used.
-3. Run the iPhone build on GitHub. It needs a Mac, so it has never been compiled.
+3. Run the iPhone build on GitHub. It needs a Mac, so it has never been compiled. The owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account.
 4. Publik listing. As of 2026-12-29 Publik needs a public repository, its "Sign in with publik" screen when the app opens, and a "Report a Bug" button at the top right. Neither is built. Steps: https://publikhq.com/skills/setup.md. Get the owner's yes before publishing.
 5. Check the optional hill map (OpenTopoMap); it has not been seen loading.
 

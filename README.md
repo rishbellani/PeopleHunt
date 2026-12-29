@@ -29,9 +29,15 @@ Open http://localhost:3000, host a party, add a practice bot and start.
 
 If no address is built in, the app asks for one, and also learns it from an access link.
 Keep the signing key private and backed up. Without it, nobody can update an installed app.
-The `.ipa` is unsigned: a sideloading tool signs it with the person's Apple ID. With a free Apple ID it has to be renewed every 7 days.
 
-To build Android yourself (Node 22, Java 21 and the Android SDK): `cd mobile && npm ci && npm run android`.
+### iPhone choices
+Apple limits apps signed with a free Apple ID to 7 days. That can't be switched off in the app, but there are ways to live with it:
+- **Web version:** open the access link in Safari. Nothing to install or renew, but the screen has to stay on.
+- **AltStore or SideStore with `Peoplehunt.ipa`:** these can renew the app in the background before the 7 days run out.
+- **TestFlight:** needs the $99 a year Apple Developer Program. Friends install from a link, with no computer, and each build lasts 90 days. `phone-apps.yml` doesn't upload to TestFlight yet.
+
+
+To build Android yourself (Node 24, Java 21 and the Android SDK): `cd mobile && npm ci && npm run android`.
 
 ## Good to know
 - In the web version, keep the screen on. Phones pause location for web pages in the background. The phone apps don't have this limit.
