@@ -15,6 +15,8 @@ with zipfile.ZipFile(sys.argv[1]) as old, zipfile.ZipFile(sys.argv[2], 'w', zipf
             info = plistlib.loads(data)
             info['CFBundleShortVersionString'] = json.loads((here / 'package.json').read_text())['version']
             info['CFBundleVersion'] = build
+            ours = plistlib.loads((here / 'ios/App/App/Info.plist').read_bytes())
+            info.update({k: v for k, v in ours.items() if k.endswith('UsageDescription')})  # iOS closes an app that lacks one
             data = plistlib.dumps(info, fmt=plistlib.FMT_BINARY)
         new.writestr(item, data)
     for name, data in fresh.items():

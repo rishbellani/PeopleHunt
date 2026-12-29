@@ -9,6 +9,10 @@ on:
       tag:
         description: Release to add it to, such as v1.1.0 (empty = only check)
         default: ''
+      test:
+        description: Test download from an older build. Failed checks are shown but don't stop it
+        type: boolean
+        default: false
 permissions:
   contents: write
   actions: read
@@ -27,7 +31,9 @@ jobs:
           github-token: ${{ github.token }}
       - run: npm ci && npm run web
         working-directory: mobile
-      - run: python3 mobile/refresh-ipa.py built/Peoplehunt.ipa Peoplehunt.ipa && python3 mobile/check-ipa.py Peoplehunt.ipa mobile/server.txt
+      - run: python3 mobile/refresh-ipa.py built/Peoplehunt.ipa Peoplehunt.ipa
+      - run: python3 mobile/check-ipa.py Peoplehunt.ipa mobile/server.txt
+        continue-on-error: ${{ inputs.test }}
       - if: inputs.tag != ''
         run: gh release upload "$TAG" Peoplehunt.ipa --clobber
         env:
