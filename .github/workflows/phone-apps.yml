@@ -7,7 +7,7 @@ on:
         description: Mac type for the iPhone build (try another if one stays queued)
         type: choice
         options: [macos-15-intel, macos-26-intel, macos-latest, macos-15]
-        default: macos-15-intel
+        default: macos-26-intel
       iphone_only:
         description: Skip the Android build
         type: boolean
@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: android, path: Peoplehunt.apk }
   iphone:
-    runs-on: ${{ inputs.mac || 'macos-15-intel' }}
+    runs-on: ${{ inputs.mac || 'macos-26-intel' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
