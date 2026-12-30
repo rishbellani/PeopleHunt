@@ -46,6 +46,7 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - name: Build, and sign with a throwaway key
         run: |
+          python3 -m pip install -q --break-system-packages pillow
           npm ci && cd mobile && npm ci && npm run web && npx cap sync android && cd android && ./gradlew -q assembleRelease
           keytool -genkeypair -keystore "$RUNNER_TEMP/t.jks" -storepass throwaway -alias t -keyalg RSA -dname CN=test
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
