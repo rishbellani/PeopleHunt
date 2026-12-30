@@ -38,9 +38,10 @@ function bot(name, first) {
     if (!see.joined) { see.joined = now; host.send({ t: 'want', pid: phone.pid, want: 'runner' }); say('the phone joined as', phone.name); }
     const m = host.s.marks.find((x) => x.pid === phone.pid), where = m ? `${m.lat.toFixed(6)},${m.lng.toFixed(6)}` : '';
     if (where && where !== last) { if (!last) say('first location from the phone'); last = where; see.moves.push(now); }
-    if (!see.started && (see.moves.length > 2 || now - see.joined > 60e3)) { see.started = now; host.send({ t: 'start' }); say('game started'); }
+    if (!see.started && (see.moves.length > 2 || now - see.joined > 60e3)) { see.started = now; host.send({ t: 'start' }); fs.writeFileSync(path.join(DIR, 'started'), ''); say('game started'); }
     if (!see.away && flag('away')) { see.away = now; say('app went to the background'); }
     if (!see.back && flag('back')) { see.back = now; say('app came back'); }
+    if (!see.again && flag('reopened')) { see.again = now; say('app was closed and reopened'); }
     if (flag('end')) {
       clearInterval(timer);
       const gone = see.moves.filter((t) => see.away && t > see.away + 3000 && t < see.back), bad = [];
@@ -50,6 +51,7 @@ function bot(name, first) {
       check('location kept coming in the background', gone.length > 5 && gone.at(-1) > see.back - 12e3, `${gone.length} updates in ${Math.round((see.back - see.away) / 1000)}s`);
       check('phone is connected at the end', phone.online);
       check('phone moved after it came back', see.moves.some((t) => t > see.back + 1000));
+      check('phone moved after the app was closed and reopened', see.moves.some((t) => t > see.again + 1000));
       process.exit(bad.length ? 1 : 0);
     }
   }, 1000);
