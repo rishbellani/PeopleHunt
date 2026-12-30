@@ -28,7 +28,9 @@ As of 2026-12-29:
 - The iPhone app compiles on GitHub (first success: run 52458450787, 2026-12-29). It is unsigned and has not been run on an iPhone yet. `mobile/check-ipa.py` checks each build.
 - The party server is live on Render's free plan at https://peoplehunt.onrender.com, set in `mobile/server.txt`. A two-phone simulated game passed on it.
 - GitHub is often short of Macs: a job then waits 15 minutes and is cancelled with "not acquired by Runner". `macos-26-intel` got a Mac at once on 2026-12-29, so it is the default.
-- The full 1.1.0 iPhone app is built and passed every check: run 52472440839. Use that run number for `iphone-release.yml`. No iPhone has opened it yet.
+- The iPhone app was last built on a Mac in run 52472440839. Use that run number for `iphone-release.yml`, which puts in the current game files (1.1.1). No real iPhone has opened it yet.
+- `phone-test.yml` plays the app against bots on a simulated iPhone and Android phone (`test/phone/`). On 2026-12-30 it found two bugs, both fixed in 1.1.1: the app could forget the party if the phone closed it, and iPhone location waited for the notification question. With both fixes: iPhone passed 2 of 2, Android 3 of 3.
+- `[skip render]` in a commit message pushes without restarting the live server, which ends running games.
 - Use Node 24 or newer in `mobile/`. On older Node, npm silently installs Capacitor CLI 8, which generates projects that do not match the Capacitor 9 plugins.
 - 1.1.0 adds what Publik requires: sign-in (`mobile/src/publik.js`), bug button (`mobile/src/publik-report.js`, Publik's own file, only `APP_SLUG` changed) and a long-press shortcut on the icon. Tested in a browser with a stand-in for Publik's server, never against the real one or on a real phone. Never send test bug reports to Publik's real server.
 - Publik order: release, list the app (the owner must say yes to a checklist and approve in the browser), get the app token, save it as `mobile/publik-app-token.txt` (public by design, commit it), then release again. Without that file the sign-in is off. The slug `peoplehunt` was free on 2026-12-29; if Publik gives another, change `APP_SLUG` in both files.
@@ -36,7 +38,7 @@ As of 2026-12-29:
 - Claude's cloud sessions may not create GitHub releases (GitHub answers 403). The owner creates them in the browser; don't work around it.
 
 ## Still to do
-1. Test the 1.1.0 iPhone app on a real phone. Then the owner publishes release v1.1.0 with both files, and the app gets listed on Publik (order above).
+1. Test the 1.1.1 iPhone app on a real phone. Then the owner publishes release v1.1.1 with both files, and the app gets listed on Publik (order above).
 2. Test on real phones outdoors, especially with the screen locked. So far only simulated phones have been used.
 3. Get the iPhone app onto phones. Most players use iPhones, and the owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account. `testflight.yml` is written for it but has never been run.
 4. Publik listing. As of 2026-12-29 Publik needs a public repository, its "Sign in with publik" screen when the app opens, and a "Report a Bug" button at the top right. Neither is built. Steps: https://publikhq.com/skills/setup.md. Get the owner's yes before publishing.
