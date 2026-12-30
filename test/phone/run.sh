@@ -25,7 +25,8 @@ if [ "$P" = ios ]; then
   xcrun simctl location booted start --speed=2 --interval=1 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600
   xcrun simctl launch booted $APP; sleep 20; shot 1-joining
   flow allow
-  for _ in $(seq 60); do [ -e started ] && break; sleep 2; done; sleep 12; shot 2-game
+  for _ in $(seq 60); do [ -e started ] && break; sleep 2; done; sleep 2
+  xcrun simctl terminate booted $APP; sleep 2; xcrun simctl launch booted $APP; sleep 15; shot 2-game-after-early-kill
   [ -e started ] || { echo 'FAIL  the game never started'; RC=1; }
   xcrun simctl launch booted com.apple.Preferences >/dev/null; sleep 3; touch away; shot 3-away; sleep 60
   xcrun simctl launch booted $APP; touch back; sleep 15; shot 4-back
@@ -34,6 +35,7 @@ if [ "$P" = ios ]; then
 else
   flow join -e LINK="$(cat link)"
   if [ $RC = 0 ]; then
+    adb shell am force-stop $APP; flow reopen; mv 5-reopened.png 3b-killed-early.png 2>/dev/null
     adb shell input keyevent HOME; sleep 1; adb shell input keyevent SLEEP
     touch away; sleep 45; touch back
     adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard
@@ -43,6 +45,7 @@ else
 fi
 if [ "$P" = ios ]; then ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i '^App' && { echo 'FAIL  the app crashed'; RC=1; }
 else adb logcat -d -b crash | grep -A25 $APP && { echo 'FAIL  the app crashed'; RC=1; }
+  adb logcat -d | grep -E "ActivityManager.*(Killing|died|Start proc|Force stopping).*peoplehunt|ActivityManager.*Process $APP|lowmemorykiller.*(peoplehunt|webview)|Renderer process" | tail -25 | sed 's/^/ANDROID /'
   adb logcat -d | grep "ANR in $APP" && { echo 'FAIL  the app froze'; RC=1; }; fi
 # Small copies of the screenshots go in the log, so they can be read without downloading anything.
 find "$OUT" ~/.maestro/tests -name '*.png' 2>/dev/null | sort | while read -r F; do

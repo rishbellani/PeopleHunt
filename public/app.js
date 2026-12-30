@@ -70,6 +70,9 @@ function useServer(url) {
 }
 let S = null, session = store.get('session'), ws = null, offset = 0, retry = 0, retryTimer = 0, pendingJoin = null;
 let look = store.get('look') || { name: '', icon: Object.keys(ICONS)[Math.floor(Math.random() * 8)], color: Object.values(COLORS)[Math.floor(Math.random() * 8)] };
+// The web view can take a while to write its storage to disk, so the app also saves the party in the phone's own storage.
+// Without that, a phone that closes the app early in a game would forget the party.
+function keepSession(v) { if (v?.pid !== store.get('session')?.pid || !v) NATIVE?.saveSession(v); store.set('session', v); }
 let invite = (location.pathname.match(/^\/j\/([\w-]+)$/) || [])[1] || null;
 let here = null, geoId = null, battery = null, muted = !!store.get('muted'), tool = 'center', toolR = 50, toolColor = '#0b6e4f', audio = null, wake = null;
 const now = () => Date.now() + offset;
@@ -118,7 +121,7 @@ function cameBack() {
 }
 function receive(m) {
   if (m.t === 'welcome') {
-    session = { token: m.token, pid: m.pid, secret: m.secret }; store.set('session', session); invite = null;
+    session = { token: m.token, pid: m.pid, secret: m.secret }; keepSession(session); invite = null;
     if (!NATIVE) history.replaceState(null, '', '/j/' + m.token); startGps();
   } else if (m.t === 'state') {
     offset = m.now - Date.now(); const was = S?.phase; S = m; render(was);
@@ -127,7 +130,7 @@ function receive(m) {
   else if (m.t === 'gone') { reset(); note(m.text, 'error'); }
 }
 function reset() {
-  session = null; S = null; store.set('session', null); invite = null; if (!NATIVE) history.replaceState(null, '', '/'); stopGps(); $('dlg').close(); banner();
+  session = null; S = null; keepSession(null); invite = null; if (!NATIVE) history.replaceState(null, '', '/'); stopGps(); $('dlg').close(); banner();
   const old = ws; ws = null; old?.close(); showHome();
 }
 
@@ -223,7 +226,7 @@ function showHome(joining = false) {
 function enter(m) {
   if (!server && !useServer($('server').value.trim().replace(/\/+$/, ''))) { note('Enter the party server\u2019s address. It starts with https://', 'error'); $('server').focus(); return; }
   look.name = $('name').value.trim(); store.set('look', look);
-  if (session) { session = null; store.set('session', null); }
+  if (session) { session = null; keepSession(null); }
   startGps(); connect({ ...m, ...look });
 }
 $('go-host').onclick = () => enter({ t: 'host' });
@@ -516,14 +519,17 @@ function renderDone(host) {
 $('again').onclick = () => send({ t: 'lobby' });
 
 // ---- go ----
-if (session && (!invite || invite === session.token)) connect(); else showHome();
-if (session && !invite) showHome();
+function begin() {
+  if (session && (!invite || invite === session.token)) connect(); else showHome();
+  if (session && !invite) showHome();
+}
 // "Open in the app" links look like peoplehunt://j/<token>?s=<server>
-NATIVE?.onLink((url) => {
+const openLink = (url) => {
   const m = url.match(/^peoplehunt:\/\/j\/([\w-]{16})(?:\?s=([^&#]+))?/); if (!m || session?.token === m[1]) return;
   if (session) return note('Leave your current party before you join another.', 'error');
   let from = server; try { if (m[2]) from = decodeURIComponent(m[2]); } catch { return; }
   if (!useServer(from)) return note('That invite is for a different party server.', 'error');
   invite = m[1]; showHome();
-});
+};
+if (NATIVE) Promise.race([NATIVE.loadSession(), new Promise((ok) => setTimeout(ok, 2000))]).then((s) => { session = s || session; }).finally(() => { begin(); NATIVE.onLink(openLink); }); else begin();
 if (!NATIVE && 'serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});

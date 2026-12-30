@@ -4,6 +4,7 @@ import { App } from '@capacitor/app';
 import { Share } from '@capacitor/share';
 import { Device } from '@capacitor/device';
 import { LocalNotifications } from '@capacitor/local-notifications';
+import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 import './publik-report.js';
 import { gate, closeSignIn } from './publik.js';
 const Geo = registerPlugin('BackgroundGeolocation');
@@ -31,6 +32,8 @@ if (Capacitor.isNativePlatform()) {
         if (wanted) watcher = id; else await Geo.removeWatcher({ id });
       } catch { onBlocked(); } finally { starting = false; }
     },
+    saveSession: (v) => (v ? SecureStorage.set('session', v) : SecureStorage.remove('session')).catch(() => {}),
+    loadSession: () => SecureStorage.get('session').catch(() => null),
     stopGps() { wanted = false; if (watcher) { Geo.removeWatcher({ id: watcher }); watcher = null; } },
     openSettings: () => Geo.openSettings(),
     async post(url, data) {
