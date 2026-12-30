@@ -3,6 +3,9 @@ appId: app.peoplehunt.game
 - launchApp:
     clearState: true
     permissions: { all: allow }
+- runFlow:
+    when: { visible: ".*isn.t responding" }
+    commands: [{ tapOn: "Wait" }]
 - extendedWaitUntil: { visible: "Host a party", timeout: 90000 }
 - takeScreenshot: 1-home
 - tapOn: "Join a party"

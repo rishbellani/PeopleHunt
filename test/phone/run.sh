@@ -9,6 +9,7 @@ curl -s --retry 5 --retry-all-errors --max-time 90 "$SERVER/health" >/dev/null
 node "$HERE/party.js" "$SERVER" "$OUT" & BOTS=$!
 if [ "$P" = android ]; then
   adb shell settings put global hide_error_dialogs 1 # the emulator's own home screen sometimes freezes and covers the app
+  sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null; adb shell input keyevent HOME; sleep 5
   for G in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $APP android.permission.$G; done
   (i=0; while [ ! -e "$OUT/end" ]; do i=$((i+1)); adb emu geo fix -73.9600 "$(awk "BEGIN{printf \"%.6f\", 40.78+($i%60)*0.00002}")" >/dev/null 2>&1; sleep 1; done) &
 fi
