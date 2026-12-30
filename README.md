@@ -2,7 +2,9 @@
 
 ![Peoplehunt: hide and chase your friends across a real place](https://raw.githubusercontent.com/rishbellani/PeopleHunt/main/listing/thumbnail.png)
 
-A free GPS game of hide and chase for friends on separate phones. No accounts, ads or payments.
+A free GPS game of hide and chase for friends on separate phones. No ads or payments.
+
+Peoplehunt is a free alternative to Manhunt. It is a separate game with its own code and art, and is not connected to Manhunt.
 
 ## How a game works
 1. One person taps **Host a party** and shares the access link (or QR code).
