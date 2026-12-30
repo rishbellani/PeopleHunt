@@ -47,10 +47,6 @@ if [ "$P" = ios ]; then ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -
 else adb logcat -d -b crash | grep -A25 $APP && { echo 'FAIL  the app crashed'; RC=1; }
   adb logcat -d | grep -E "ActivityManager.*(Killing|died|Start proc|Force stopping).*peoplehunt|ActivityManager.*Process $APP|lowmemorykiller.*(peoplehunt|webview)|Renderer process" | tail -25 | sed 's/^/ANDROID /'
   adb logcat -d | grep "ANR in $APP" && { echo 'FAIL  the app froze'; RC=1; }; fi
-# Small copies of the screenshots go in the log, so they can be read without downloading anything.
-find "$OUT" ~/.maestro/tests -name '*.png' 2>/dev/null | sort | while read -r F; do
-  if [ "$P" = ios ]; then sips -s format jpeg -s formatOptions 45 -Z 760 "$F" --out s.jpg >/dev/null; else python3 -c "import sys;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((760,760));i.save('s.jpg',quality=45)" "$F"; fi
-  echo "SHOT-START $(basename "$F")"; base64 < s.jpg | tr -d '\n' | fold -w 900; echo; echo SHOT-END
-done
+. "$HERE/shots.sh"
 [ $RC = 0 ] && echo 'PHONE TEST PASS' || echo 'PHONE TEST FAIL'
 exit $RC

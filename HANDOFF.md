@@ -33,7 +33,8 @@ As of 2026-12-29:
 - `[skip render]` in a commit message pushes without restarting the live server, which ends running games.
 - Use Node 24 or newer in `mobile/`. On older Node, npm silently installs Capacitor CLI 8, which generates projects that do not match the Capacitor 9 plugins.
 - 1.1.0 adds what Publik requires: sign-in (`mobile/src/publik.js`), bug button (`mobile/src/publik-report.js`, Publik's own file, only `APP_SLUG` changed) and a long-press shortcut on the icon. Tested in a browser with a stand-in for Publik's server, never against the real one or on a real phone. Never send test bug reports to Publik's real server.
-- Publik order: release, list the app (the owner must say yes to a checklist and approve in the browser), get the app token, save it as `mobile/publik-app-token.txt` (public by design, commit it), then release again. Without that file the sign-in is off. The slug `peoplehunt` was free on 2026-12-29; if Publik gives another, change `APP_SLUG` in both files.
+- Listed on Publik 2026-12-30: https://publikhq.com/peoplehunt. The app token is in `mobile/publik-app-token.txt`, so builds from 1.1.2 on open with the sign-in. Publik picks up a new GitHub release within a day.
+- Android sends outside pages to the browser, even in a frame; `MainActivity.java` keeps publik's sign-in inside the app. `useLegacyBridge` means a framed page could reach the app's bridge, so never frame any other site.
 - Releases: see "Phone apps" in the README. `mobile/refresh-ipa.py` updates the web files inside a finished .ipa, so adding the Publik token needs no new Mac build. The signing key is not on GitHub and does not need to be.
 - Claude's cloud sessions may not create GitHub releases (GitHub answers 403). The owner creates them in the browser; don't work around it.
 

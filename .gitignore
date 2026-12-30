@@ -11,3 +11,4 @@ keystore.properties
 *.ipa
 phone-test/
 mobile/ios/App/sim/
+phone-signin/

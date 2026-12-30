@@ -5,8 +5,8 @@ const fs = require('fs'), path = require('path'), esbuild = require('esbuild');
 const pub = path.join(__dirname, '../public'), www = path.join(__dirname, 'www'), file = path.join(__dirname, 'server.txt');
 const server = (process.env.PEOPLEHUNT_SERVER || (fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '')).trim().replace(/\/+$/, '');
 if (server && !/^https:\/\/[\w.-]+(:\d+)?$/.test(server)) { console.error('The server address must look like https://name.example.com'); process.exit(1); }
-// Publik's app token is public by design. Without the file, the app is built with no publik sign-in.
-const tokenFile = path.join(__dirname, 'publik-app-token.txt'), token = fs.existsSync(tokenFile) ? fs.readFileSync(tokenFile, 'utf8').trim() : '';
+// Publik's app token is public by design. Without the file, the app is built with no publik sign-in. PUBLIK_OFF=1 does the same, for the tests with bots.
+const tokenFile = path.join(__dirname, 'publik-app-token.txt'), token = fs.existsSync(tokenFile) && !process.env.PUBLIK_OFF ? fs.readFileSync(tokenFile, 'utf8').trim() : '';
 fs.rmSync(www, { recursive: true, force: true });
 fs.cpSync(pub, www, { recursive: true });
 fs.rmSync(path.join(www, 'sw.js')); fs.rmSync(path.join(www, 'manifest.webmanifest'));

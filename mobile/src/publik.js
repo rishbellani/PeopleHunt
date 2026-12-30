@@ -4,7 +4,7 @@ import { CapacitorHttp, Capacitor } from '@capacitor/core';
 import { Device } from '@capacitor/device';
 import { SecureStorage } from '@aparajita/capacitor-secure-storage';
 
-const APP_SLUG = "peoplehunt";
+const APP_SLUG = "peoplehunt", USES_AI = false; // no AI, so nothing here ever asks anyone to pay
 const HOME = 'https://publikhq.com', TOKEN = __PUBLIK_TOKEN__, VERSION = __VERSION__, USE_MS = 30 * 60e3;
 const OFFLINE = 'publik is not reachable. Check your connection.';
 const os = Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';

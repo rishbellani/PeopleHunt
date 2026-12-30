@@ -29,7 +29,9 @@ jobs:
         run: |
           cd mobile && npm ci && npm run web && npx cap sync ios && cd ios/App
           xcodebuild -quiet -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath sim ARCHS=x86_64 build
-          cd sim/Build/Products/Release-iphonesimulator && ditto -c -k --keepParent App.app "$GITHUB_WORKSPACE/App.zip"
+          cd sim/Build/Products/Release-iphonesimulator && mkdir signin && cp -R App.app signin/App.app
+          (cd "$GITHUB_WORKSPACE/mobile" && PUBLIK_OFF=1 npm run web) && cp "$GITHUB_WORKSPACE/mobile/www/native.js" App.app/public/native.js
+          mkdir both && mv App.app signin both/ && ditto -c -k both "$GITHUB_WORKSPACE/App.zip"
       - if: inputs.reuse == ''
         uses: actions/upload-artifact@v4
         with: { name: simulator-app, path: App.zip }
@@ -45,7 +47,9 @@ jobs:
           curl -sSfL --retry 3 -o "$RUNNER_TEMP/m.zip" "$MAESTRO" && unzip -q "$RUNNER_TEMP/m.zip" -d "$RUNNER_TEMP" && export PATH="$RUNNER_TEMP/maestro/bin:$PATH"
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([p['udid'] for r in sorted(d) if 'iOS-26' in r for p in d[r] if p['name']=='iPhone 17'][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus booted; sleep 30
-          IOS_APP="$RUNNER_TEMP/app/App.app" test/phone/run.sh ios
+          RC=0; IOS_APP="$RUNNER_TEMP/app/signin/App.app" test/phone/signin.sh ios || RC=1
+          xcrun simctl uninstall booted app.peoplehunt.game
+          IOS_APP="$RUNNER_TEMP/app/App.app" test/phone/run.sh ios && exit $RC
   android:
     if: inputs.phone != 'ios'
     runs-on: ubuntu-latest
@@ -62,8 +66,12 @@ jobs:
           npm ci && cd mobile && npm ci && npm run web && npx cap sync android && cd android && ./gradlew -q assembleRelease
           keytool -genkeypair -keystore "$RUNNER_TEMP/t.jks" -storepass throwaway -alias t -keyalg RSA -dname CN=test
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/zipalign" -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/app.apk"
-          "$BT/apksigner" sign --ks "$RUNNER_TEMP/t.jks" --ks-pass pass:throwaway "$RUNNER_TEMP/app.apk"
+          pack() {
+            "$BT/zipalign" -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$1"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/t.jks" --ks-pass pass:throwaway "$1"
+          }
+          pack "$RUNNER_TEMP/signin.apk"
+          (cd .. && PUBLIK_OFF=1 npm run web && npx cap copy android) && ./gradlew -q assembleRelease && pack "$RUNNER_TEMP/app.apk"
           curl -sSfL --retry 3 -o "$RUNNER_TEMP/m.zip" "$MAESTRO" && unzip -q "$RUNNER_TEMP/m.zip" -d "$RUNNER_TEMP" && echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
@@ -75,4 +83,4 @@ jobs:
           profile: pixel_6
           cores: 4
           ram-size: 4096M
-          script: adb install "$RUNNER_TEMP/app.apk" && test/phone/run.sh android
+          script: adb install "$RUNNER_TEMP/signin.apk" && test/phone/signin.sh android && adb install -r "$RUNNER_TEMP/app.apk" && test/phone/run.sh android
