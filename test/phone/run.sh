@@ -25,7 +25,6 @@ if [ "$P" = ios ]; then
   xcrun simctl privacy booted grant location-always $APP
   xcrun simctl location booted start --speed=2 --interval=1 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600 40.7812,-73.9600 40.7800,-73.9600
   xcrun simctl launch booted $APP; sleep 20; shot 1-joining
-  flow allow
   for _ in $(seq 60); do [ -e started ] && break; sleep 2; done; sleep 2
   xcrun simctl terminate booted $APP; sleep 2; xcrun simctl launch booted $APP; sleep 15; shot 2-game-after-early-kill
   [ -e started ] || { echo 'FAIL  the game never started'; RC=1; }

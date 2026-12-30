@@ -10,6 +10,12 @@ import { gate, closeSignIn } from './publik.js';
 const Geo = registerPlugin('BackgroundGeolocation');
 
 let watcher = null, starting = false, wanted = false, noteId = 1, canNotify = false;
+const android = Capacitor.getPlatform() === 'android';
+async function askToNotify() {
+  const p = await LocalNotifications.requestPermissions().catch(() => null);
+  canNotify = p?.display === 'granted';
+  if (canNotify && android) await LocalNotifications.createChannel({ id: 'game', name: 'Game alerts', importance: 4, vibration: true });
+}
 if (Capacitor.isNativePlatform()) {
   window.PHNative = {
     server: __SERVER__,
@@ -18,9 +24,9 @@ if (Capacitor.isNativePlatform()) {
       if (watcher || starting) return;
       starting = true;
       try {
-        const p = await LocalNotifications.requestPermissions().catch(() => null);
-        canNotify = p?.display === 'granted';
-        if (canNotify && Capacitor.getPlatform() === 'android') await LocalNotifications.createChannel({ id: 'game', name: 'Game alerts', importance: 4, vibration: true });
+        // Android shows one question at a time and drops a second one, so there notifications go first.
+        // iPhones queue them, so location never has to wait for the answer about notifications.
+        if (android) await askToNotify();
         const id = await Geo.addWatcher({
           backgroundTitle: 'Peoplehunt is sharing your location',
           backgroundMessage: 'Only with your party. Leave the party to stop.',
@@ -30,6 +36,7 @@ if (Capacitor.isNativePlatform()) {
           if (loc) onFix(loc.latitude, loc.longitude, loc.accuracy);
         });
         if (wanted) watcher = id; else await Geo.removeWatcher({ id });
+        if (!android) askToNotify();
       } catch { onBlocked(); } finally { starting = false; }
     },
     saveSession: (v) => (v ? SecureStorage.set('session', v) : SecureStorage.remove('session')).catch(() => {}),

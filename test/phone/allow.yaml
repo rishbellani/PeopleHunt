@@ -1,4 +1,0 @@
-appId: app.peoplehunt.game
----
-- tapOn: { text: "Allow", optional: true }
-- tapOn: { text: "Allow While Using App|Change to Always Allow", optional: true }
