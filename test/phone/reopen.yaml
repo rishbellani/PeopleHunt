@@ -1,0 +1,5 @@
+appId: app.peoplehunt.game
+---
+- launchApp: { stopApp: true }
+- extendedWaitUntil: { visible: "You.re a runner", timeout: 60000 }
+- takeScreenshot: 5-reopened

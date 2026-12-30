@@ -9,3 +9,5 @@ mobile/ios/App/build/
 keystore.properties
 *.apk
 *.ipa
+phone-test/
+mobile/ios/App/sim/

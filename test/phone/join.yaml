@@ -1,0 +1,16 @@
+appId: app.peoplehunt.game
+---
+- launchApp:
+    clearState: true
+    permissions: { all: allow }
+- extendedWaitUntil: { visible: "Host a party", timeout: 90000 }
+- takeScreenshot: 1-home
+- tapOn: "Join a party"
+- tapOn: "Access link from the host.*|Paste the link here"
+- inputText: ${LINK}
+- takeScreenshot: 2-link
+- tapOn: "Join party"
+- tapOn: { text: "Allow While Using App|While using the app", optional: true }
+- tapOn: { text: "Allow", optional: true }
+- extendedWaitUntil: { visible: "You.re a runner", timeout: 120000 }
+- takeScreenshot: 3-game
