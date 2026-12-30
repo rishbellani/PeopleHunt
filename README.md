@@ -6,6 +6,19 @@ A free GPS game of hide and chase for friends on separate phones. No ads or paym
 
 Peoplehunt is a free alternative to Manhunt. It is a separate game with its own code and art, and is not connected to Manhunt.
 
+## Download
+
+### [PeopleHunt for iPhone](https://github.com/rishbellani/PeopleHunt/releases/latest/download/Peoplehunt.ipa)
+1. On a Mac or Windows computer, press the link above to get `Peoplehunt.ipa`. Don't double-click the file.
+2. Install [Sideloadly](https://sideloadly.io), plug in your iPhone, drag the file in and press **Start**.
+3. On the iPhone, trust your Apple ID in **Settings > General > VPN & Device Management**, and turn on **Developer Mode** in **Settings > Privacy & Security**.
+
+With a free Apple ID the app stops opening after 7 days. Repeat step 2 to renew it.
+
+### [PeopleHunt for Android](https://github.com/rishbellani/PeopleHunt/releases/latest/download/Peoplehunt.apk)
+1. On your Android phone, press the link above to get `Peoplehunt.apk`.
+2. Open the file. If the phone asks, allow installs from your browser, then press **Install**.
+
 ## How a game works
 1. One person taps **Host a party** and shares the access link (or QR code).
 2. Friends open the link, or tap **Join a party** and paste it.

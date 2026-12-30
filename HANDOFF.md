@@ -47,3 +47,4 @@ As of 2026-12-29:
 
 ## Never commit
 `mobile/android/keystore.properties` and `*.keystore`. They sign Android updates; if they are lost, existing installs can't be updated.
+- Publik's install box went empty on 2026-12-30, after launch: its data has `ctaType: guide`, no files and no guide. The first guide told people to build with Xcode or Android Studio. It should be a `download` listing using the .apk and .ipa of the release, which only the owner or Publik can set.
