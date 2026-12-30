@@ -39,12 +39,12 @@ As of 2026-12-29:
 - Claude's cloud sessions may not create GitHub releases (GitHub answers 403). The owner creates them in the browser; don't work around it.
 
 ## Still to do
-1. Release v1.1.2 is out and both files were checked. See that https://publikhq.com/peoplehunt moves to 1.1.2. No real phone has been tested.
+1. Release v1.1.2 is out and both files were checked. Publik shows it as live and scanned clean. No real phone has been tested.
 2. Test on real phones outdoors, especially with the screen locked. So far only simulated phones have been used.
 3. Get the iPhone app onto phones. Most players use iPhones, and the owner wants the 7-day Apple renewal solved: see "iPhone choices" in the README. TestFlight is the full fix if they pay for a developer account. `testflight.yml` is written for it but has never been run.
-4. On the Publik dashboard, the owner sets "Alternative to" to Manhunt; an agent can only set it when an app is first listed. The listing picture comes from the first image in the README (`listing/thumbnail.png`), so changing that file changes the picture. "Mac + iPhone" on the install box is Publik's own label for "installed from a Mac onto an iPhone".
+4. Publik's team has to set "Alternative to" (Manhunt) and the install buttons: https://publikhq.com/report, choosing "The publik website itself". The owner's dashboard only edits the web address, setup notes and About text. The listing picture comes from the first image in the README (`listing/thumbnail.png`), so changing that file changes the picture. "Mac + iPhone" on the install box is Publik's own label for "installed from a Mac onto an iPhone".
 5. Check the optional hill map (OpenTopoMap); it has not been seen loading.
 
 ## Never commit
 `mobile/android/keystore.properties` and `*.keystore`. They sign Android updates; if they are lost, existing installs can't be updated.
-- Publik's install box went empty on 2026-12-30, after launch: its data has `ctaType: guide`, no files and no guide. The first guide told people to build with Xcode or Android Studio. It should be a `download` listing using the .apk and .ipa of the release, which only the owner or Publik can set.
+- Publik's install box went empty on 2026-12-30, after launch: its data has `ctaType: guide`, no files and no guide. The first guide told people to build with Xcode or Android Studio. It should be a `download` listing using the .apk and .ipa of the release, which only Publik can set. 1.1.2 going live did not bring it back.
