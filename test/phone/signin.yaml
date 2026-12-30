@@ -5,4 +5,6 @@ appId: app.peoplehunt.game
 - takeScreenshot: signin-1
 - tapOn: "Sign in with publik"
 - extendedWaitUntil: { visible: "Email me a code", timeout: 60000 }
+- waitForAnimationToEnd: { timeout: 8000 }
+- extendedWaitUntil: { visible: "Email me a code", timeout: 20000 }
 - takeScreenshot: signin-2
