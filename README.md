@@ -1,5 +1,7 @@
 # Peoplehunt
 
+![Peoplehunt: hide and chase your friends across a real place](https://raw.githubusercontent.com/rishbellani/PeopleHunt/main/listing/thumbnail.png)
+
 A free GPS game of hide and chase for friends on separate phones. No accounts, ads or payments.
 
 ## How a game works
