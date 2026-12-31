@@ -4,6 +4,8 @@
 
 A free GPS game of hide and chase for friends on separate phones. No ads or payments.
 
+Made by [@rishbellani](https://github.com/rishbellani).
+
 Peoplehunt is a free alternative to Manhunt. It is a separate game with its own code and art, and is not connected to Manhunt.
 
 ## Download

@@ -48,3 +48,4 @@ As of 2026-12-29:
 ## Never commit
 `mobile/android/keystore.properties` and `*.keystore`. They sign Android updates; if they are lost, existing installs can't be updated.
 - Publik's install box went empty on 2026-12-30, after launch, and Publik fixed it the same day when the owner wrote to them. It is now a `download` listing with the .apk and .ipa of v1.1.2. Check the box again after each new release. "Alternative to" is still not set.
+- The Publik page shows no maker name, though Publik has the same owner saved as for the owner's other app, which does show "by @rishbellani". Not caused by who made the commits. Only Publik, or a public profile name on Publik, can change it.
